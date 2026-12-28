@@ -33,7 +33,7 @@ const works=[
  {title:'一盏茶',name:'杨洁',ratio:1279/1920,layout:'right',type:'quiet',accent:'#976338',photoCol:'1.03fr',calendarCol:'1.1fr'},
  {title:'山湖',name:'周崇英',ratio:2275/1279,layout:'folio-right',type:'bold',accent:'#275e80',photoCol:'1.48fr',calendarCol:'1fr'},
  {title:'暮色',name:'陈燕',ratio:3024/4032,layout:'left',type:'fine',accent:'#77658f',photoCol:'1.05fr',calendarCol:'1fr'},
- {title:'茶与玩偶',name:'龙晴',ratio:1492/996,layout:'folio-left',type:'quiet',accent:'#4d6c55',photoCol:'1.36fr',calendarCol:'1fr'},
+ {title:'茶与玩偶',name:'龙琴',ratio:1492/996,layout:'folio-left',type:'quiet',accent:'#4d6c55',photoCol:'1.36fr',calendarCol:'1fr'},
  {title:'老屋',name:'叶成林',ratio:1280/1706,layout:'right',type:'bold',accent:'#417a9a',photoCol:'1.07fr',calendarCol:'1fr'},
  {title:'花影',name:'王志强',ratio:1279/1616,layout:'left',type:'fine',accent:'#a35d73',photoCol:'1.08fr',calendarCol:'1fr'},
  {title:'柑橘',name:'谢洪兰',ratio:1706/1280,layout:'folio-right',type:'quiet',accent:'#386f86',photoCol:'1.25fr',calendarCol:'1fr'},
