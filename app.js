@@ -51,12 +51,36 @@ const pad=n=>String(n).padStart(2,'0');
 const cnNow=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());return Object.fromEntries(p.filter(x=>x.type!=='literal').map(x=>[x.type,+x.value]));};
 const embedded=JSON.parse($('embedded-photos').textContent||'[]');
 const sources=works.map((w,i)=>embedded[i]||'photos/'+pad(i+1)+'.jpg');
+// Lightweight, color-corrected copies for the calendar; originals remain available for the lightbox and exports.
+const displaySources=works.map((w,i)=>embedded[i]||([5,6,7].includes(i)?sources[i]:'photos/'+pad(i+1)+'-preview.webp'));
+const readyPhotos=new Map();
+function warmPhoto(i){
+ if(i<0||i>=works.length)return Promise.resolve(null);
+ if(readyPhotos.has(i))return readyPhotos.get(i);
+ const task=(async()=>{
+  for(const src of [...new Set([displaySources[i],sources[i]])]){
+   const img=new Image();img.src=src;
+   try{await img.decode();return img}catch(e){}
+  }
+  readyPhotos.delete(i);return null;
+ })();
+ readyPhotos.set(i,task);return task;
+}
+function warmNeighbors(i){
+ warmPhoto(i+1);warmPhoto(i-1);
+}
+function warmRemaining(i){
+ const order=works.map((_,j)=>j).filter(j=>j!==i).sort((a,b)=>Math.abs(a-i)-Math.abs(b-i));
+ let queue=Promise.resolve();
+ for(const j of order)queue=queue.then(()=>warmPhoto(j));
+}
+
 let month=0,switching=false,touchX=0,touchY=0,lastSwipe=0;
 const credit=i=>works[i].name?works[i].name+'摄':'';
 const fromHash=()=>{const n=Number(location.hash.replace('#',''));return n>=1&&n<=12?n-1:null};
 const current=cnNow();month=fromHash()??(current.year===2027?current.month-1:0);
 function setLayout(w,ratio=w.ratio){const book=$('book');book.dataset.layout=w.layout;book.dataset.type=w.type;book.dataset.orientation=ratio>1?'landscape':'portrait';book.dataset.month=String(works.indexOf(w)+1);const vars={'--ratio':ratio,'--accent':w.accent,'--photo-col':w.photoCol,'--calendar-col':w.calendarCol};Object.entries(vars).forEach(([k,v])=>book.style.setProperty(k,String(v)));for(const k of ['paper','ink','accent'])document.documentElement.style.setProperty('--'+k,w[k]);document.querySelector('meta[name=theme-color]').setAttribute('content',w.paper);const mark=$('month-motif');if(mark)mark.innerHTML='<g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none">'+motifs[w.motif]+'</g>'}
-function renderPhoto(){const i=month,photo=$('photo'),w=works[i];$('credit').textContent=credit(i);$('credit').hidden=!credit(i);photo.alt=w.title;$('photo-view').setAttribute('aria-label','查看'+(i+1)+'月完整照片');photo.onload=()=>{if(month===i&&photo.naturalWidth&&photo.naturalHeight)setLayout(w,photo.naturalWidth/photo.naturalHeight)};photo.onerror=()=>{if(month===i){photo.alt='图片未能载入，请重新打开日历文件'}};photo.src=sources[i]}
+function renderPhoto(){const i=month,photo=$('photo'),w=works[i];$('credit').textContent=credit(i);$('credit').hidden=!credit(i);photo.alt=w.title;$('photo-view').setAttribute('aria-label','查看'+(i+1)+'月完整照片');photo.onload=()=>{if(month===i&&photo.naturalWidth&&photo.naturalHeight)setLayout(w,photo.naturalWidth/photo.naturalHeight)};photo.onerror=()=>{if(month===i&&photo.getAttribute('src')!==sources[i])photo.src=sources[i];else if(month===i)photo.alt='图片未能载入，请重新打开日历文件'};photo.src=displaySources[i];warmNeighbors(i)}
 function showDay(x){const year=(x.m===1||x.m===2&&x.d<6)?'丙午年':'丁未年';$('date-title').textContent=x.m+'月'+x.d+'日';$('date-detail').textContent='星期'+wk[x.weekday]+' · 农历'+year+x.lunarMonth+x.lunarDay+(x.festival?' · '+x.festival:'')+(x.term?' · '+x.term:'');$('date-dialog').showModal()}
 function renderDays(){const ds=calendar[month],grid=$('days');grid.replaceChildren();grid.setAttribute('aria-label','2027年'+(month+1)+'月');const start=(ds[0].weekday+6)%7;document.querySelector(".calendar-spread").style.setProperty("--weeks",Math.ceil((start+ds.length)/7));for(let i=0;i<start;i++)grid.append(document.createElement('span'));for(const x of ds){
  const b=document.createElement('button');b.type='button';b.className='day'+(x.weekday===0||x.weekday===6?' weekend':'')+(current.year===2027&&current.month===x.m&&current.day===x.d?' current':'');b.setAttribute('role','gridcell');b.setAttribute('aria-label',x.m+'月'+x.d+'日 星期'+wk[x.weekday]+' 农历'+x.lunarMonth+x.lunarDay+' '+x.festival+' '+x.term);
@@ -71,8 +95,8 @@ function updatePageTurn(){const prev=$('prev-month'),next=$('next-month');prev.d
 $('prev-month').onclick=()=>go(month-1);$('next-month').onclick=()=>go(month+1);
 
 function render(){const w=works[month];setLayout(w);$('english').textContent=english[month];$('month-number').textContent=pad(month+1);$('month-chinese').textContent=chinese[month];renderPhoto();renderDays();renderIndex();updatePageTurn();document.title=(month+1)+'月 · 2027摄影日历'}
-function go(i){if(i<0||i>11||i===month||switching)return;switching=true;const book=$('book');book.style.setProperty('--turn-x',i>month?'-13px':'13px');book.classList.add('turning');const change=()=>{month=i;history.replaceState(null,'','#'+(i+1));render();book.classList.remove('turning');switching=false};if(matchMedia('(prefers-reduced-motion: reduce)').matches)change();else setTimeout(change,160)}
-function gallery(){const grid=$('gallery-grid');grid.replaceChildren();works.forEach((w,i)=>{const b=document.createElement('button');b.className='gallery-card';const img=document.createElement('img');img.src=sources[i];img.alt=w.title;b.append(img);const label=document.createElement('span');label.textContent=pad(i+1)+'月';b.append(label);if(credit(i)){const c=document.createElement('small');c.textContent=credit(i);b.append(c)}b.onclick=()=>{$('gallery').close();go(i)};grid.append(b)});$('gallery').showModal()}
+async function go(i){if(i<0||i>11||i===month||switching)return;switching=true;await warmPhoto(i);const book=$('book');book.style.setProperty('--turn-x',i>month?'-13px':'13px');book.classList.add('turning');const change=()=>{month=i;history.replaceState(null,'','#'+(i+1));render();book.classList.remove('turning');switching=false};if(matchMedia('(prefers-reduced-motion: reduce)').matches)change();else setTimeout(change,160)}
+function gallery(){const grid=$('gallery-grid');grid.replaceChildren();works.forEach((w,i)=>{const b=document.createElement('button');b.className='gallery-card';const img=document.createElement('img');img.src=displaySources[i];img.alt=w.title;img.onerror=()=>{if(img.getAttribute('src')!==sources[i])img.src=sources[i]};b.append(img);const label=document.createElement('span');label.textContent=pad(i+1)+'月';b.append(label);if(credit(i)){const c=document.createElement('small');c.textContent=credit(i);b.append(c)}b.onclick=()=>{$('gallery').close();go(i)};grid.append(b)});$('gallery').showModal()}
 const dataUrl=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob)});
 async function exportHtml(){const button=$('export-html');button.disabled=true;const original=button.textContent;button.textContent='生成中…';try{const imgs=await Promise.all(sources.map(async src=>{if(src.startsWith('data:'))return src;const r=await fetch(src);if(!r.ok)throw Error('原图尚未载入');return dataUrl(await r.blob())}));const root=document.documentElement.cloneNode(true);root.querySelector('#embedded-photos').textContent=JSON.stringify(imgs);for(const id of ['days','weekdays','gallery-grid','month-index'])root.querySelector('#'+id).replaceChildren();root.querySelectorAll('dialog[open]').forEach(x=>x.removeAttribute('open'));root.querySelector('#photo').removeAttribute('src');root.querySelector('#large-photo').removeAttribute('src');root.querySelector('#export-html').disabled=false;root.querySelector('#export-html').textContent=original;const css=root.querySelector('link[rel=stylesheet]');if(css){const r=await fetch(css.getAttribute('href'));const style=document.createElement('style');style.textContent=await r.text();css.replaceWith(style)}for(const s of root.querySelectorAll('script[src]')){const r=await fetch(s.getAttribute('src'));s.textContent=await r.text();s.removeAttribute('src')}const blob=new Blob(['<!doctype html>\n',root.outerHTML],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='2027摄影日历.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){alert(e.message)}finally{button.disabled=false;button.textContent=original}}
 $('export-html').onclick=exportHtml;
@@ -81,5 +105,5 @@ $('overview').onclick=gallery;$('print').onclick=()=>{$('gallery').close();windo
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.ctrlKey||e.altKey||e.metaKey||['INPUT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();go(month+1)}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();go(month-1)}});
 $('book').addEventListener('touchstart',e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY},{passive:true});$('book').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5){lastSwipe=Date.now();go(month+(dx<0?1:-1))}},{passive:true});window.addEventListener('hashchange',()=>{const n=fromHash();if(n!==null)go(n)});
-['一','二','三','四','五','六','日'].forEach(w=>{const s=document.createElement('span');s.textContent=w;$('weekdays').append(s)});render();
+['一','二','三','四','五','六','日'].forEach(w=>{const s=document.createElement('span');s.textContent=w;$('weekdays').append(s)});render();warmPhoto(month).then(()=>warmRemaining(month));
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add("calendar-ready")));
