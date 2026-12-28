@@ -1,0 +1,264 @@
+:root {
+ --ink:#272927; --paper:#fff; --accent:#9b4036;
+ --serif:"Bodoni 72","Bodoni MT","Didot","Georgia","Times New Roman",serif;
+ --song:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","STSong","SimSun",serif;
+ --sans:"Avenir Next","Helvetica Neue","Arial","PingFang SC","Microsoft YaHei",sans-serif;
+ color:var(--ink); background:var(--paper);font-family:var(--song);font-synthesis:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;width:100%;background:#fff}
+body{overflow-x:hidden}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0}
+button:disabled{opacity:.3;cursor:default}
+button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+.shell{min-height:100svh;display:grid;place-items:center;padding:clamp(28px,5vh,65px) max(46px,5.5vw) clamp(38px,6vh,78px)}
+.book{width:min(1380px,100%);display:grid;grid-template-columns:minmax(0,var(--photo-col,1.3fr)) minmax(0,var(--calendar-col,1fr));grid-template-areas:"photo heading" "photo calendar";grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:clamp(32px,5.2vw,92px);row-gap:clamp(16px,2.0vw,32px);position:relative;container-type:inline-size;transition:opacity .2s ease,transform .28s ease}
+.book.turning{opacity:0;transform:translateX(var(--turn-x))}
+.photo-page{grid-area:photo;position:relative;width:100%;margin:0;line-height:0;justify-self:var(--photo-justify,center);align-self:var(--photo-align,center)}
+.photo-view{display:block;width:100%;padding:0;line-height:0;position:relative}
+.photo-view img{width:100%;height:auto;display:block;object-fit:contain;aspect-ratio:auto;max-height:none;vertical-align:bottom;image-orientation:from-image}
+.photo-view img:not([src]){display:none}
+.credit{position:absolute;bottom:clamp(10px,1.2cqi,20px);left:clamp(10px,1.5cqi,23px);z-index:2;color:#fff;text-shadow:0 1px 5px #000b;font:500 clamp(12px,1.05cqi,15px)/1.2 var(--song);letter-spacing:.08em;margin:0;pointer-events:none}
+.month-title{grid-area:heading;min-width:0;width:100%;max-width:530px;justify-self:center;align-self:end;color:var(--accent);display:flex;align-items:flex-end;justify-content:space-between;gap:clamp(13px,1.8cqi,29px);position:relative}
+.month-title h1{font:400 clamp(76px,10.4cqi,154px)/.72 var(--serif);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.06em;margin:0;flex-shrink:0}
+.month-meta{display:grid;gap:7px;line-height:1;color:inherit;text-align:right;padding-bottom:1px}
+.month-meta #english{font:500 clamp(12px,1.34cqi,18px)/1 var(--serif);letter-spacing:.13em;text-transform:uppercase}
+.month-meta #month-chinese{font:500 clamp(15px,1.35cqi,21px)/1.25 var(--song);letter-spacing:.20em}
+.month-meta .year{font:500 clamp(12px,1.05cqi,14px)/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.21em;opacity:.72;justify-self:end;padding-top:5px}
+.month-meta .year:hover{text-decoration:underline;text-underline-offset:3px}
+.calendar-page{grid-area:calendar;min-width:0;width:100%;max-width:530px;justify-self:center;align-self:start;color:var(--ink);position:relative}
+.weekdays,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;align-items:stretch}
+.weekdays{font:500 clamp(13px,1.1cqi,15px)/1 var(--song);color:var(--accent);padding-bottom:13px;border-bottom:1px solid color-mix(in srgb,var(--accent) 38%,transparent);margin-bottom:8px;letter-spacing:.08em}
+.days{grid-auto-rows:minmax(clamp(47px,4.9cqi,66px),auto)}
+.day{display:flex;align-items:center;justify-content:flex-start;flex-direction:column;gap:5px;line-height:1;min-width:0;padding:7px 0 2px;position:relative;font-variant-numeric:lining-nums tabular-nums}
+.day .solar{font:400 clamp(23px,2.35cqi,33px)/.99 var(--serif);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.04em}
+.day .day-label{display:block;min-width:0;max-width:100%;font:400 clamp(11px,1.05cqi,14px)/1.22 var(--song);color:inherit;opacity:.65;white-space:nowrap;letter-spacing:.015em}
+.day .event{font-weight:600;color:var(--accent);opacity:1}
+.day .roll{display:block;height:1.22em;line-height:1.22em;overflow:hidden}
+.day .roll-track{display:flex;flex-direction:column;animation:calendar-roll 8s ease-in-out infinite;will-change:transform}
+.day .roll-track span{height:1.22em;line-height:1.22em;flex:none;display:block}
+@keyframes calendar-roll{0%,41%{transform:translateY(0)}49%,90%{transform:translateY(-33.333333%)}98%,100%{transform:translateY(-66.666667%)}}
+.day.weekend .solar{color:var(--accent)}
+.day:hover .solar,.day:focus-visible .solar{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.day.current::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--accent);position:absolute;right:13%;top:13%}
+.book[data-layout="right"],.book[data-layout="folio-right"]{grid-template-columns:minmax(0,var(--calendar-col,1fr)) minmax(0,var(--photo-col,1.3fr))}
+.book[data-layout="right"]{grid-template-areas:"heading photo" "calendar photo"}
+.book[data-layout="folio-left"]{grid-template-areas:"photo calendar" "heading calendar";grid-template-rows:auto auto;row-gap:clamp(16px,2.4vw,36px)}
+.book[data-layout="folio-right"]{grid-template-areas:"calendar heading" "calendar photo";grid-template-rows:auto auto;row-gap:clamp(16px,2.4vw,36px)}
+.book[data-layout="folio-left"] .month-title,.book[data-layout="folio-right"] .month-title{max-width:none;align-self:start;justify-self:stretch}
+.book[data-layout="folio-left"] .month-title{border-top:1px solid color-mix(in srgb,var(--accent) 40%,transparent);padding-top:clamp(16px,1.7cqi,26px)}
+.book[data-layout="folio-right"] .month-title{border-bottom:1px solid color-mix(in srgb,var(--accent) 40%,transparent);padding-bottom:clamp(16px,1.7cqi,26px);align-self:end}
+.book[data-layout="folio-left"] .month-title h1,.book[data-layout="folio-right"] .month-title h1{font-size:clamp(66px,8.5cqi,124px)}
+.book[data-layout="folio-left"] .calendar-page,.book[data-layout="folio-right"] .calendar-page{align-self:center}
+.book[data-layout="folio-left"] .calendar-page::before,.book[data-layout="folio-right"] .calendar-page::before{content:"";display:block;width:38px;height:2px;background:var(--accent);margin-bottom:25px}
+.book[data-orientation="portrait"]{width:min(1150px,100%)}
+.book[data-orientation="portrait"] .photo-page{width:min(100%,calc((100svh - 105px) * var(--ratio)))}
+.book[data-orientation="portrait"][data-layout="left"] .photo-page{justify-self:end}
+.book[data-orientation="portrait"][data-layout="right"] .photo-page{justify-self:start}
+.book[data-type="quiet"] .month-title{justify-content:flex-start;gap:clamp(14px,2.4cqi,33px)}
+.book[data-type="quiet"] .month-meta{text-align:left}
+.book[data-type="quiet"] .month-meta .year{justify-self:start}
+.book[data-type="fine"] .month-title h1{font-size:clamp(70px,9.3cqi,135px);font-style:italic;letter-spacing:-.08em}
+.book[data-type="fine"] .month-title{border-bottom:1px solid color-mix(in srgb,var(--accent) 23%,transparent);padding-bottom:13px}
+.month-index{position:fixed;right:max(12px,2vw);top:50%;transform:translateY(-50%);z-index:10;display:flex;flex-direction:column;gap:0;align-items:flex-end}
+.month-index button{height:22px;width:32px;display:grid;place-items:center end;position:relative;padding:0 2px 0 0}
+.month-index button span{display:block;height:1px;width:13px;background:#c9c8c3;transition:width .2s ease,background-color .2s ease}
+.month-index button[aria-current="true"] span{width:27px;height:2px;background:var(--accent)}
+.month-index button:hover span,.month-index button:focus-visible span{width:27px;background:var(--accent)}
+dialog{max-width:min(90vw,780px);max-height:88svh;border:1px solid #d6d4ce;background:#fff;color:#252525;padding:26px 30px}
+dialog::backdrop{background:#15171366}
+.dialog-header{display:flex;align-items:center;justify-content:space-between;gap:36px;margin-bottom:18px;border-bottom:1px solid #ddd;padding-bottom:10px}
+.dialog-header h2{font:400 32px var(--serif);margin:0}
+.quiet,.dialog-actions button{font:500 13px var(--sans);padding:9px 0}
+.dialog-actions{display:flex;gap:18px;flex-wrap:wrap;padding-top:16px;border-top:1px solid #e1e1dc;margin-top:18px}
+.gallery-grid{display:grid;grid-template-columns:repeat(4,minmax(100px,1fr));gap:15px}
+.gallery-card{text-align:left;min-width:0;font:500 16px var(--serif)}
+.gallery-card img{width:100%;height:100px;object-fit:contain;display:block;margin-bottom:6px}
+.gallery-card small{display:block;font:12px var(--song);opacity:.7;margin-top:3px}
+#lightbox{max-width:96vw;max-height:95svh;padding:16px}
+#large-photo{display:block;max-height:79svh;max-width:87vw;margin:auto;object-fit:contain}
+#date-detail{line-height:1.8}
+@media(min-width:1500px){.shell{padding-inline:90px}}
+@media(max-width:850px){
+ .shell{padding:24px 40px 55px}
+ .book{column-gap:23px}
+ .month-title h1{font-size:clamp(60px,10.7cqi,105px)}
+ .month-meta{gap:4px}
+ .month-meta #english{font-size:12px}
+ .month-meta #month-chinese{font-size:14px}
+ .month-meta .year{font-size:11px}
+ .day .solar{font-size:23px}
+ .day .day-label{font-size:11px}
+ .days{grid-auto-rows:minmax(43px,auto)}
+}
+@media(max-width:620px){
+ .shell{padding:18px 12px 64px;align-items:center}
+ .book{width:100%;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);column-gap:13px;row-gap:13px}
+ .book[data-layout="right"],.book[data-layout="folio-right"]{grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr)}
+ .book[data-orientation="portrait"] .photo-page{width:100%}
+ .month-title{gap:7px}
+ .month-title h1,.book[data-type="fine"] .month-title h1{font-size:clamp(43px,11.8cqi,65px)}
+ .book[data-layout="folio-left"] .month-title h1,.book[data-layout="folio-right"] .month-title h1{font-size:clamp(40px,10.5cqi,60px)}
+ .book[data-layout="folio-left"] .month-title,.book[data-layout="folio-right"] .month-title{padding-top:10px;padding-bottom:10px;justify-content:flex-start}
+ .book[data-layout="folio-left"] .calendar-page::before,.book[data-layout="folio-right"] .calendar-page::before{margin-bottom:13px;width:23px}
+ .month-meta{gap:3px;text-align:right}
+ .month-meta #english{font-size:9px;letter-spacing:.03em}
+ .month-meta #month-chinese{font-size:11px}
+ .month-meta .year{font-size:9px}
+ .weekdays{font-size:10px;padding-bottom:7px;margin-bottom:4px}
+ .days{grid-auto-rows:minmax(35px,auto)}
+ .day .solar{font-size:18px}
+ .day .day-label{font-size:9px}
+ .day{gap:4px;padding-top:4px}
+ .credit{font-size:10px;left:8px;bottom:8px}
+ .month-index{top:auto;bottom:max(15px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%);flex-direction:row;align-items:center;gap:5px}
+ .month-index button{height:25px;width:17px;place-items:center;padding:0}
+ .month-index button span{width:11px;height:1px}
+ .month-index button[aria-current="true"] span,.month-index button:hover span,.month-index button:focus-visible span{width:17px;height:2px}
+ .gallery-grid{grid-template-columns:repeat(3,minmax(72px,1fr));gap:10px}
+ dialog{padding:18px;max-width:94vw}
+}
+@media(prefers-reduced-motion:reduce){.book{transition:none}.roll-track{animation:none!important}}
+@media print{
+ @page{size:landscape;margin:0}
+ html,body,.shell{height:100%;min-height:0;width:100%;background:#fff!important;padding:0}
+ .shell{display:grid;place-items:center;padding:10mm}
+ .book{width:100%;max-height:100%;break-inside:avoid}
+ .book[data-orientation="portrait"] .photo-page{width:min(100%,calc(91vh * var(--ratio)))}
+ .roll-track{animation:none}
+ .month-index,dialog{display:none!important}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* Photography-led edition: sampled paper tones, clean modern type, one restrained motif. */
+:root{--paper:#c4ad8b;--ink:#33291f;--accent:#774024;--display:"Segoe UI Light","Noto Sans SC","Microsoft YaHei Light","Helvetica Neue",sans-serif;--bodyfont:"Noto Sans SC","Microsoft YaHei Light","Microsoft YaHei",sans-serif;--rule:color-mix(in srgb,var(--ink) 31%,var(--paper));--muted:color-mix(in srgb,var(--ink) 91%,var(--paper));font-family:var(--bodyfont);font-weight:300}
+html,body{background:var(--paper);color:var(--ink)}
+body{transition:background-color .24s ease}
+.shell{padding:clamp(28px,5.8vh,64px) max(46px,4.5vw) clamp(38px,5.8vh,64px);background:var(--paper);transition:background-color .24s ease}
+.book{width:min(1440px,100%);column-gap:clamp(32px,5.5vw,93px);row-gap:clamp(22px,3vw,48px)}
+.book[data-orientation="portrait"]{width:min(1350px,100%)}
+.book[data-orientation="portrait"] .photo-page{width:min(100%,calc((100svh - 118px) * var(--ratio)))}
+.book[data-orientation="portrait"][data-layout="left"] .photo-page{justify-self:end}
+.book[data-orientation="portrait"][data-layout="right"] .photo-page{justify-self:start}
+.credit{font:300 clamp(12px,1.05cqi,15px)/1.3 var(--bodyfont);letter-spacing:.11em;color:#fff4e5;text-shadow:0 1px 3px #241d1880;left:clamp(12px,1.5cqi,23px);bottom:clamp(11px,1.4cqi,22px)}
+.book[data-month="6"] .credit{color:#201910;font-weight:400;text-shadow:0 0 3px #fffa}
+.book[data-month="11"] .credit{color:#2d1709;font-weight:400;text-shadow:0 0 2px #ffdba6a0}
+.book[data-month="8"] .credit,.book[data-month="12"] .credit{color:#fff7e9;font-weight:400;text-shadow:0 1px 3px #000b,0 0 4px #21170d80}
+.month-title,.book[data-type="quiet"] .month-title,.book[data-type="fine"] .month-title,.book[data-layout="folio-left"] .month-title,.book[data-layout="folio-right"] .month-title{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:end;column-gap:clamp(14px,1.9cqi,27px);row-gap:clamp(10px,1.7cqi,25px);max-width:640px;border:0;padding:0;justify-content:initial;color:var(--accent);position:relative}
+.month-title .year{grid-column:1/3;grid-row:1;justify-self:start;font:400 clamp(13px,1.35cqi,19px)/1.2 "Georgia",serif;letter-spacing:.13em;color:var(--ink);font-variant-numeric:tabular-nums;padding:0}
+.month-title .year:hover{text-decoration:underline;text-underline-offset:4px}
+.month-title h1,.book[data-type="fine"] .month-title h1{grid-column:1;grid-row:2;font:300 clamp(75px,11.3cqi,156px)/.86 var(--display);font-style:normal;letter-spacing:-.06em;margin:0;color:var(--accent)}
+.month-meta,.book[data-type="quiet"] .month-meta{grid-column:2;grid-row:2;display:grid;gap:clamp(6px,.65cqi,11px);text-align:left;align-self:end;padding:0 0 2px 0}
+.month-meta #english{font:300 clamp(17px,2.4cqi,33px)/1.1 var(--display);letter-spacing:.015em;text-transform:none;white-space:nowrap;overflow:visible}
+.month-meta #month-chinese{font:300 clamp(14px,1.7cqi,24px)/1.2 var(--bodyfont);letter-spacing:.14em;color:var(--ink);white-space:nowrap}
+.month-motif{grid-column:3;grid-row:1/3;align-self:center;justify-self:end;display:block;width:clamp(66px,8cqi,110px);height:auto;color:var(--accent);opacity:.83;overflow:visible}
+.book[data-layout="folio-left"] .month-title,.book[data-layout="folio-right"] .month-title{max-width:none;align-self:start;justify-self:stretch}
+.book[data-layout="folio-right"] .month-title{align-self:end}
+.book[data-layout="folio-left"] .month-title h1,.book[data-layout="folio-right"] .month-title h1{font-size:clamp(70px,9.3cqi,134px)}
+.book[data-layout="folio-left"] .calendar-page::before,.book[data-layout="folio-right"] .calendar-page::before{display:none;content:none}
+.calendar-page{max-width:640px;color:var(--ink)}
+.weekdays{font:400 clamp(12px,1.18cqi,16px)/1.2 var(--bodyfont);letter-spacing:.035em;color:var(--ink);border-top:1px solid var(--rule);border-bottom:1px solid color-mix(in srgb,var(--ink) 19%,var(--paper));padding:clamp(11px,1.15cqi,17px) 0;margin-bottom:clamp(7px,.8cqi,12px)}
+.weekdays span:nth-child(n+6){color:var(--accent)}
+.days{grid-auto-rows:minmax(clamp(49px,5.45cqi,77px),auto)}
+.day{justify-content:center;gap:clamp(4px,.6cqi,8px);padding:4px 0}
+.day .solar{font:400 clamp(23px,2.5cqi,34px)/1 "Georgia","Times New Roman",serif;letter-spacing:-.02em;color:var(--ink)}
+.day .day-label{font:300 clamp(11px,1.08cqi,15px)/1.22 var(--bodyfont);color:var(--muted);opacity:1;letter-spacing:.025em}
+.day .event{font-weight:400;color:var(--accent)}
+.day.weekend .solar{color:var(--accent)}
+.month-index button span{background:var(--rule)}
+.month-index button[aria-current="true"] span,.month-index button:hover span,.month-index button:focus-visible span{background:var(--accent)}
+@media(max-width:1100px){.book{column-gap:clamp(22px,3.8vw,48px)}.month-title,.book[data-layout="folio-left"] .month-title,.book[data-layout="folio-right"] .month-title{column-gap:clamp(11px,1.4cqi,20px)}.month-title h1,.book[data-type="fine"] .month-title h1{font-size:clamp(68px,10.6cqi,122px)}.month-motif{width:clamp(46px,7cqi,85px)}.month-meta #english{font-size:clamp(16px,2.1cqi,26px)}}
+@media(max-width:850px){.shell{padding:24px 36px 56px}.book{column-gap:25px;row-gap:22px}.book[data-orientation="portrait"] .photo-page{width:min(100%,calc((100svh - 92px) * var(--ratio)))}.month-title h1,.book[data-type="fine"] .month-title h1,.book[data-layout="folio-left"] .month-title h1,.book[data-layout="folio-right"] .month-title h1{font-size:clamp(58px,9.8cqi,96px)}.month-meta #english{font-size:clamp(14px,2.3cqi,21px)}.month-meta #month-chinese{font-size:15px}.month-title .year{font-size:12px}.month-motif{width:clamp(38px,7cqi,64px)}.days{grid-auto-rows:minmax(47px,auto)}.day .solar{font-size:23px}.day .day-label{font-size:11px}}
+@media(max-width:620px){
+ .shell{padding:28px 20px 70px;align-items:start}
+ .book,.book[data-layout="right"],.book[data-layout="folio-right"],.book[data-layout="folio-left"]{width:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "photo" "calendar";grid-template-rows:auto auto auto;gap:22px}
+ .book[data-layout="right"]{grid-template-areas:"heading" "calendar" "photo"}
+ .book[data-layout="folio-left"]{grid-template-areas:"photo" "heading" "calendar"}
+ .book[data-orientation="portrait"] .photo-page,.book[data-orientation="portrait"][data-layout="left"] .photo-page,.book[data-orientation="portrait"][data-layout="right"] .photo-page{width:min(100%,300px);justify-self:center}
+ .book[data-orientation="landscape"] .photo-page{width:100%}
+ .month-title,.book[data-type="quiet"] .month-title,.book[data-type="fine"] .month-title,.book[data-layout="folio-left"] .month-title,.book[data-layout="folio-right"] .month-title{row-gap:7px;column-gap:16px;justify-self:stretch;max-width:100%;padding:0}
+ .month-title h1,.book[data-type="fine"] .month-title h1,.book[data-layout="folio-left"] .month-title h1,.book[data-layout="folio-right"] .month-title h1{font-size:77px}
+ .month-meta #english{font-size:22px}.month-meta #month-chinese{font-size:16px}.month-title .year{font-size:13px}.month-motif{width:66px}
+ .calendar-page{max-width:100%}.weekdays{font-size:12px;padding:10px 0}.days{grid-auto-rows:minmax(48px,auto)}.day .solar{font-size:23px}.day .day-label{font-size:11px}.credit{font-size:11px;left:11px;bottom:11px}
+ .month-index{background:var(--paper);padding:5px 12px;bottom:0;gap:5px;max-width:100%;width:100%;justify-content:center;right:50%;border-top:1px solid var(--rule)}
+}
+@media(prefers-reduced-motion:reduce){body,.shell{transition:none}}
+@media print{html,body,.shell{background:var(--paper)!important}.book[data-orientation="portrait"] .photo-page{width:min(100%,calc(91vh * var(--ratio)))}.month-index{display:none!important}}
+
+/* Fixed-height lining figures on a shared baseline. Georgia's old-style numerals are not used in the calendar grid. */
+.calendar-page{--date-size:clamp(23px,2.4cqi,33px);--lunar-size:clamp(11px,1.08cqi,15px)}
+.day{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:calc(var(--date-size)*1.15) calc(var(--lunar-size)*1.22);align-content:center;justify-items:center;align-items:center;gap:clamp(4px,.5cqi,7px);padding:3px 0;min-width:0}
+.day .solar{display:block;width:100%;height:100%;text-align:center;font:400 var(--date-size)/1.15 "Segoe UI","Arial","Noto Sans SC",sans-serif;letter-spacing:0;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1;color:var(--ink)}
+.day .day-label{display:block;height:1.22em;line-height:1.22;font-size:var(--lunar-size);font-weight:300;color:var(--ink);opacity:1;text-align:center}
+.day .event{font-weight:400;color:var(--accent)}
+.day.weekend .solar{color:var(--accent)}
+.day .roll{height:1.22em;line-height:1.22em;overflow:hidden}
+@media(max-width:850px){.calendar-page{--date-size:23px;--lunar-size:11px}}
+
+/* A calendar is one editorial panel; the title never floats to the opposite photo column. */
+.book,.book[data-layout="left"],.book[data-layout="right"],.book[data-layout="folio-left"],.book[data-layout="folio-right"]{
+ grid-template-areas:"photo calendar";grid-template-rows:auto;align-items:center;row-gap:0;
+ grid-template-columns:minmax(0,var(--photo-col,1fr)) minmax(0,var(--calendar-col,1.05fr));
+}
+.book[data-layout="right"],.book[data-layout="folio-right"]{grid-template-areas:"calendar photo";grid-template-columns:minmax(0,var(--calendar-col,1.05fr)) minmax(0,var(--photo-col,1fr))}
+.calendar-spread{grid-area:calendar;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:clamp(22px,3vw,46px);min-width:0;width:100%;max-width:640px;justify-self:center;align-self:center;--weeks:5}
+.calendar-spread .month-title,.calendar-spread .calendar-page{grid-area:auto;width:100%;max-width:none;justify-self:stretch;align-self:stretch}
+.book[data-orientation="portrait"] .photo-page{justify-self:center!important}
+
+/* Horizontal pages: a single spread with two exactly matched vertical edges.
+   Proportions come from the actual uncropped photograph, not a generic image box. */
+@media(min-width:931px){
+ .book[data-orientation="landscape"]{--photo-share:.60;--spread-gap:clamp(34px,4.4vw,70px);column-gap:var(--spread-gap);width:min(1320px,calc(100% - 24px));grid-template-columns:minmax(0,calc((100% - var(--spread-gap))*var(--photo-share))) minmax(0,1fr);align-items:start}
+ .book[data-orientation="landscape"][data-layout="right"],.book[data-orientation="landscape"][data-layout="folio-right"]{grid-template-columns:minmax(0,1fr) minmax(0,calc((100% - var(--spread-gap))*var(--photo-share)))}
+ .book[data-month="1"]{--photo-share:.585}
+ .book[data-month="3"]{--photo-share:.635}
+ .book[data-month="5"]{--photo-share:.585}
+ .book[data-month="8"]{--photo-share:.56}
+ .book[data-orientation="landscape"] .photo-page{width:100%;justify-self:stretch;align-self:start}
+ .book[data-orientation="landscape"] .calendar-spread{--spread-h:calc((100cqi - var(--spread-gap))*var(--photo-share)/var(--ratio));height:var(--spread-h);max-width:none;align-self:start;grid-template-rows:auto minmax(0,1fr);gap:clamp(9px,calc(var(--spread-h)*.039),21px)}
+ .book[data-orientation="landscape"] .month-title{row-gap:clamp(4px,calc(var(--spread-h)*.012),8px);column-gap:clamp(9px,1.35cqi,21px)}
+ .book[data-orientation="landscape"] .month-title h1{font-size:clamp(45px,calc(var(--spread-h)*.20),112px);line-height:.88;letter-spacing:-.055em}
+ .book[data-orientation="landscape"] .month-title .year{font-size:clamp(10px,calc(var(--spread-h)*.033),17px)}
+ .book[data-orientation="landscape"] .month-meta{gap:4px;padding-bottom:1px}
+ .book[data-orientation="landscape"] .month-meta #english{font-size:clamp(15px,calc(var(--spread-h)*.059),30px)}
+ .book[data-orientation="landscape"] .month-meta #month-chinese{font-size:clamp(12px,calc(var(--spread-h)*.045),22px)}
+ .book[data-orientation="landscape"] .month-motif{width:clamp(40px,calc(var(--spread-h)*.18),97px)}
+ .book[data-orientation="landscape"] .calendar-page{--date-size:clamp(17px,calc(var(--spread-h)/(var(--weeks)*3.3)),31px);--lunar-size:clamp(10px,calc(var(--spread-h)/(var(--weeks)*7.7)),14px);display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(4px,calc(var(--spread-h)*.018),9px);min-height:0}
+ .book[data-orientation="landscape"] .weekdays{padding:clamp(5px,calc(var(--spread-h)*.02),12px) 0;margin:0;font-size:clamp(11px,calc(var(--spread-h)*.033),15px)}
+ .book[data-orientation="landscape"] .days{grid-template-rows:repeat(var(--weeks),minmax(0,1fr));grid-auto-rows:auto;min-height:0;align-items:stretch;margin:0}
+ .book[data-orientation="landscape"] .day{gap:clamp(2px,calc(var(--spread-h)*.009),5px);padding:0;align-content:center}
+}
+
+@media(max-width:760px){
+ .shell{padding:28px max(20px,4vw) 72px;align-items:start}
+ .book,.book[data-layout="left"],.book[data-layout="right"],.book[data-layout="folio-left"],.book[data-layout="folio-right"]{width:100%;grid-template-columns:minmax(0,1fr);grid-template-areas:"photo" "calendar";grid-template-rows:auto auto;gap:25px}
+ .book[data-layout="right"],.book[data-layout="folio-right"]{grid-template-areas:"calendar" "photo"}
+ .calendar-spread{width:100%;max-width:100%;gap:23px;align-self:stretch}
+ .book[data-orientation="landscape"] .photo-page{width:100%}
+ .book[data-orientation="portrait"] .photo-page{width:min(100%,330px);justify-self:center}
+ .month-title .month-meta #english{font-size:22px}.month-title .month-meta #month-chinese{font-size:16px}
+ .month-title h1,.book[data-type="fine"] .month-title h1{font-size:77px}
+ .month-title .year{font-size:13px}.month-motif{width:66px}
+ .month-index{background:var(--paper);padding:5px 12px;bottom:0;top:auto;gap:5px;max-width:100%;width:100%;justify-content:center;right:50%;transform:translateX(50%);flex-direction:row;align-items:center;border-top:1px solid var(--rule)}
+ .month-index button{height:25px;width:17px;place-items:center;padding:0}.month-index button span{width:11px}.month-index button[aria-current="true"] span,.month-index button:hover span,.month-index button:focus-visible span{width:17px}
+}
+
+/* Prevent an initial color transition from displaying the previous/default paper. */
+html:not(.calendar-ready) body,html:not(.calendar-ready) .shell{transition:none}
+@media(min-width:761px) and (max-width:930px){
+ .book[data-orientation="landscape"],.book[data-orientation="landscape"][data-layout="right"]{width:min(680px,100%);grid-template-columns:minmax(0,1fr);grid-template-areas:"photo" "calendar";grid-template-rows:auto auto;gap:28px}
+ .book[data-orientation="landscape"][data-layout="right"]{grid-template-areas:"calendar" "photo"}
+ .book[data-orientation="landscape"] .photo-page{width:100%;justify-self:center}
+ .book[data-orientation="landscape"] .calendar-spread{width:100%;max-width:100%;gap:24px}
+}
+/* Minimal two-sided page navigation; inherits each photograph's color palette. */
+.page-turn{position:fixed;z-index:11;left:max(46px,5.5vw);right:max(46px,5.5vw);bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;pointer-events:none;color:var(--accent)}
+.page-turn button{pointer-events:auto;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 8px;font:400 14px/1.2 var(--bodyfont);letter-spacing:.14em;color:var(--accent);transition:opacity .2s ease,transform .2s ease;white-space:nowrap}
+.page-turn .turn-arrow{font:300 24px/1 "Segoe UI","Arial",sans-serif;letter-spacing:0;transition:transform .2s ease}
+.page-turn button:not(:disabled):hover .turn-arrow{transform:translateX(4px)}
+.page-turn #prev-month:not(:disabled):hover .turn-arrow{transform:translateX(-4px)}
+.page-turn button:disabled{opacity:.31;cursor:default}
+@media(max-width:760px){.shell{padding-bottom:110px}.page-turn{background:var(--paper);left:0;right:0;bottom:36px;padding:0 max(20px,4vw);transition:background-color .24s ease}.page-turn button{padding:0;min-height:44px;gap:10px}.month-index{padding-bottom:max(5px,env(safe-area-inset-bottom))}.page-turn{bottom:calc(31px + max(5px,env(safe-area-inset-bottom)))}}
+@media(prefers-reduced-motion:reduce){.page-turn,.page-turn button,.page-turn .turn-arrow{transition:none}}
+@media print{.page-turn{display:none!important}}
